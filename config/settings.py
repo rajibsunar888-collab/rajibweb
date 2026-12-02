@@ -9,6 +9,14 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Load the .env file (next to manage.py) automatically, so new terminals work too.
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(BASE_DIR / ".env")
+except ImportError:
+    pass  # python-dotenv not installed (e.g. on a server using real env variables)
+
 
 def env(name, default=""):
     return os.environ.get(name, default)
@@ -20,23 +28,9 @@ def env_bool(name, default=False):
 
 # ---------------------------------------------------------------- core
 SECRET_KEY = env("DJANGO_SECRET_KEY", "dev-only-insecure-key-change-me")
-DEBUG = env_bool("DJANGO_DEBUG", False)
-ALLOWED_HOSTS = [
-    h.strip()
-    for h in env(
-        "DJANGO_ALLOWED_HOSTS",
-        "localhost,127.0.0.1,rajibsunar.com.np,www.rajibsunar.com.np,.onrender.com,.vercel.app",
-    ).split(",")
-    if h.strip()
-]
-CSRF_TRUSTED_ORIGINS = [
-    o.strip()
-    for o in env(
-        "DJANGO_CSRF_TRUSTED_ORIGINS",
-        "https://rajibsunar.com.np,https://www.rajibsunar.com.np,https://*.onrender.com,https://*.vercel.app",
-    ).split(",")
-    if o.strip()
-]
+DEBUG = env_bool("DJANGO_DEBUG", True)
+ALLOWED_HOSTS = [h.strip() for h in env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in env("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -128,9 +122,9 @@ MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ---------------------------------------------------------------- email
-# Development: emails are printed in the terminal.
-# Production: set EMAIL_HOST_USER / EMAIL_HOST_PASSWORD (e.g. a Gmail App Password).
-if env("EMAIL_HOST_USER"):
+# If EMAIL_HOST_USER and EMAIL_HOST_PASSWORD are set (in .env), real emails are sent.
+# Otherwise emails are only printed in the terminal.
+if env("EMAIL_HOST_USER") and env("EMAIL_HOST_PASSWORD"):
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     EMAIL_HOST = env("EMAIL_HOST", "smtp.gmail.com")
     EMAIL_PORT = int(env("EMAIL_PORT", "587"))
@@ -150,7 +144,7 @@ TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY")
 CONTACT_RATE_LIMIT = int(env("CONTACT_RATE_LIMIT", "5"))          # messages ...
 CONTACT_RATE_WINDOW_MINUTES = int(env("CONTACT_RATE_WINDOW_MINUTES", "60"))  # ... per window per IP
 
-# ------------------- production security
+# ---------------------------------------------------------------- production security
 if not DEBUG:
     SECURE_SSL_REDIRECT = env_bool("DJANGO_SSL_REDIRECT", True)
     SESSION_COOKIE_SECURE = True
