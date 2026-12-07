@@ -204,7 +204,7 @@
         <span class="service-num">{{ forloop.counter|stringformat:"02d" }}</span>
         <h3>{{ sv.title }}</h3>
         <p>{{ sv.description }}</p>
-        <a href="{% url 'quote' %}?service={{ sv.title|urlencode }}" class="q-link" style="margin-top:14px">Get a quote &rarr;</a>
+        <a href="{% url 'quote' %}?service={{ sv.title|urlencode }}" class="q-link" style="margin-top:14px">Hire me &rarr;</a>
       </div>
       {% endfor %}
     </div>
