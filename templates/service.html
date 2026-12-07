@@ -1154,7 +1154,7 @@ footer span{
             <ul class="service-list">
                 {% for f in sv.feature_list %}<li><span class="check">✓</span>{{ f }}</li>{% endfor %}
             </ul>
-            <a href="{% url 'quote' %}?service={{ sv.title|urlencode }}" class="quote-link">Get a quote &rarr;</a>
+            <a href="{% url 'quote' %}?service={{ sv.title|urlencode }}" class="quote-link">Hire me &rarr;</a>
         </article>
         {% endfor %}
 
